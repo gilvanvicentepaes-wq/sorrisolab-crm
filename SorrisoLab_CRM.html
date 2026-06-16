@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SorrisoLab CRM</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0a0e14;
+  --surface:#111720;
+  --surface2:#161e2a;
+  --surface3:#1c2638;
+  --border:#1f2d3d;
+  --border2:#243348;
+  --green:#00c896;
+  --green-dim:rgba(0,200,150,0.1);
+  --green-mid:rgba(0,200,150,0.2);
+  --amber:#f59e0b;
+  --amber-dim:rgba(245,158,11,0.12);
+  --red:#ef4444;
+  --red-dim:rgba(239,68,68,0.12);
+  --blue:#3b82f6;
+  --blue-dim:rgba(59,130,246,0.12);
+  --purple:#a855f7;
+  --purple-dim:rgba(168,85,247,0.12);
+  --text:#e2e8f0;
+  --text2:#94a3b8;
+  --text3:#4a5568;
+  --r:12px;--r-sm:8px;
+}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);display:flex;min-height:100vh;font-size:13.5px}
+
+/* SIDEBAR */
+.sidebar{width:220px;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;height:100vh;z-index:100}
+.logo{padding:22px 18px 18px;border-bottom:1px solid var(--border)}
+.logo-wrap{display:flex;align-items:center;gap:10px}
+.logo-icon{width:36px;height:36px;background:var(--green);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.logo-name{font-family:'Playfair Display',serif;font-size:16px;font-weight:600;letter-spacing:-0.3px}
+.logo-sub{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-top:1px}
+.nav{padding:14px 10px;flex:1}
+.nav-section-label{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;padding:0 8px;margin:14px 0 5px}
+.nav-item{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:var(--r-sm);cursor:pointer;color:var(--text2);font-size:13px;font-weight:400;border:none;background:none;width:100%;text-align:left;transition:all .15s;position:relative}
+.nav-item:hover{background:var(--surface2);color:var(--text)}
+.nav-item.active{background:var(--green-dim);color:var(--green);font-weight:500}
+.nav-item svg{width:15px;height:15px;flex-shrink:0;opacity:.7}
+.nav-item.active svg{opacity:1}
+.nav-badge{margin-left:auto;background:var(--red);color:#fff;font-size:10px;font-weight:600;padding:1px 6px;border-radius:20px;min-width:18px;text-align:center}
+.nav-badge.amber{background:var(--amber)}
+.sidebar-footer{padding:14px 18px;border-top:1px solid var(--border)}
+.status-row{display:flex;align-items:center;gap:6px}
+.status-dot{width:7px;height:7px;background:var(--green);border-radius:50%;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.status-label{font-size:11px;color:var(--text2)}
+.status-sub{font-size:10px;color:var(--text3);margin-top:2px}
+
+/* MAIN */
+.main{margin-left:220px;flex:1;display:flex;flex-direction:column}
+.topbar{height:56px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 24px;gap:12px;position:sticky;top:0;z-index:50}
+.search-wrap{flex:1;max-width:340px;position:relative}
+.search-wrap svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:14px;height:14px;color:var(--text3)}
+.search{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:var(--r-sm);padding:7px 12px 7px 32px;color:var(--text);font-size:13px;font-family:'Inter',sans-serif;outline:none;transition:border-color .15s}
+.search:focus{border-color:var(--green)}
+.search::placeholder{color:var(--text3)}
+.topbar-right{margin-left:auto;display:flex;align-items:center;gap:10px}
+.icon-btn{width:32px;height:32px;border-radius:var(--r-sm);border:1px solid var(--border);background:var(--bg);color:var(--text2);display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative}
+.icon-btn svg{width:15px;height:15px}
+.notif-dot{position:absolute;top:5px;right:5px;width:5px;height:5px;background:var(--red);border-radius:50%}
+.avatar-sm{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--green),var(--blue));display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:#fff;cursor:pointer}
+.user-label{font-size:12px;font-weight:500;cursor:pointer}
+
+/* CONTENT */
+.content{padding:24px;flex:1}
+.page{display:none}.page.active{display:block;animation:fadeUp .2s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* PAGE HEADER */
+.page-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:22px}
+.page-title{font-family:'Playfair Display',serif;font-size:22px;font-weight:600;letter-spacing:-.4px}
+.page-sub{font-size:12px;color:var(--text2);margin-top:3px}
+.btn{padding:7px 16px;border-radius:var(--r-sm);font-size:12px;font-weight:500;cursor:pointer;border:none;font-family:'Inter',sans-serif;transition:all .15s;display:inline-flex;align-items:center;gap:6px}
+.btn-primary{background:var(--green);color:#0a0e14}
+.btn-primary:hover{background:#00b085}
+.btn-ghost{background:transparent;color:var(--text2);border:1px solid var(--border)}
+.btn-ghost:hover{background:var(--surface2);color:var(--text)}
+.btn-sm{padding:5px 12px;font-size:11px}
+
+/* CARDS GRID */
+.cards-4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}
+.cards-3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:20px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:18px;transition:border-color .15s}
+.card:hover{border-color:var(--border2)}
+.card-label{font-size:10px;color:var(--text2);text-transform:uppercase;letter-spacing:.8px;font-weight:500;margin-bottom:10px;display:flex;align-items:center;gap:5px}
+.card-dot{width:5px;height:5px;border-radius:50%}
+.card-value{font-family:'Playfair Display',serif;font-size:28px;font-weight:400;color:var(--text);line-height:1;margin-bottom:6px}
+.card-delta{font-size:11px;color:var(--text2)}
+.delta-up{color:var(--green)}.delta-down{color:var(--red)}
+
+/* GRID LAYOUTS */
+.grid-2{display:grid;grid-template-columns:1fr 320px;gap:16px;margin-bottom:20px}
+.grid-2-eq{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px}
+
+/* TABLE */
+.table-wrap{overflow:auto}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;font-weight:500;padding:0 14px 10px;border-bottom:1px solid var(--border)}
+td{padding:12px 14px;font-size:13px;border-bottom:1px solid var(--border);color:var(--text2)}
+td:first-child{color:var(--text);font-weight:500}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--surface2)}
+.tag{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:20px;font-size:11px;font-weight:500}
+.tag-green{background:var(--green-dim);color:var(--green)}
+.tag-amber{background:var(--amber-dim);color:var(--amber)}
+.tag-red{background:var(--red-dim);color:var(--red)}
+.tag-blue{background:var(--blue-dim);color:var(--blue)}
+.tag-purple{background:var(--purple-dim);color:var(--purple)}
+.tag-dot{width:5px;height:5px;border-radius:50%;background:currentColor}
+
+/* SECTION TITLE */
+.section-title{font-size:13px;font-weight:600;color:var(--text);margin-bottom:14px;display:flex;align-items:center;justify-content:space-between}
+
+/* FOLLOW UP */
+.fu-row{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid var(--border);transition:background .1s;cursor:pointer}
+.fu-row:hover{background:var(--surface2)}
+.fu-avatar{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;color:#fff;flex-shrink:0}
+.fu-info{flex:1;min-width:0}
+.fu-name{font-size:13px;font-weight:500;margin-bottom:2px}
+.fu-motivo{font-size:11px;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fu-meta{text-align:right;flex-shrink:0}
+.fu-time{font-size:11px;color:var(--text3)}
+.fu-sem-resp{font-size:11px;font-weight:600;color:var(--red)}
+
+/* WA FEED */
+.wa-msg{display:flex;align-items:flex-start;gap:10px;padding:12px 14px;border-bottom:1px solid var(--border);cursor:pointer;transition:background .1s}
+.wa-msg:hover{background:var(--surface2)}
+.wa-msg-body{flex:1;min-width:0}
+.wa-msg-header{display:flex;justify-content:space-between;margin-bottom:3px}
+.wa-msg-nome{font-size:13px;font-weight:500}
+.wa-msg-hora{font-size:11px;color:var(--text3)}
+.wa-msg-texto{font-size:12px;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wa-msg-status{font-size:10px;margin-top:2px}
+.wa-live{display:inline-flex;align-items:center;gap:5px;background:var(--green-dim);color:var(--green);padding:3px 9px;border-radius:20px;font-size:11px;font-weight:500}
+.wa-live-dot{width:5px;height:5px;background:var(--green);border-radius:50%;animation:pulse 1.5s infinite}
+
+/* CONTATO DETAIL */
+.contato-header{display:flex;align-items:center;gap:14px;padding:18px;border-bottom:1px solid var(--border);margin-bottom:0}
+.contato-avatar-lg{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:600;color:#fff;flex-shrink:0}
+.contato-info{flex:1}
+.contato-nome{font-size:15px;font-weight:600;margin-bottom:3px}
+.contato-tel{font-size:12px;color:var(--text2)}
+.form-group{margin-bottom:14px}
+.form-label{font-size:11px;color:var(--text2);font-weight:500;margin-bottom:5px;display:block;text-transform:uppercase;letter-spacing:.6px}
+.form-input{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:var(--r-sm);padding:8px 11px;color:var(--text);font-size:13px;font-family:'Inter',sans-serif;outline:none;transition:border-color .15s}
+.form-input:focus{border-color:var(--green)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form-select{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:var(--r-sm);padding:8px 11px;color:var(--text);font-size:13px;font-family:'Inter',sans-serif;outline:none}
+.form-textarea{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:var(--r-sm);padding:8px 11px;color:var(--text);font-size:13px;font-family:'Inter',sans-serif;outline:none;resize:vertical;min-height:80px}
+.resumo-box{background:var(--surface2);border:1px solid var(--border);border-radius:var(--r-sm);padding:12px;font-size:12px;color:var(--text2);line-height:1.6;margin-bottom:14px}
+
+/* CONVERSA */
+.chat-bubbles{display:flex;flex-direction:column;gap:8px;padding:14px;max-height:340px;overflow-y:auto}
+.bubble{max-width:80%;padding:10px 13px;border-radius:12px;font-size:12.5px;line-height:1.5}
+.bubble-in{background:var(--surface3);border-radius:12px 12px 12px 2px;align-self:flex-start}
+.bubble-out{background:var(--green-dim);border:1px solid rgba(0,200,150,0.2);border-radius:12px 12px 2px 12px;align-self:flex-end;text-align:right}
+.bubble-time{font-size:10px;color:var(--text3);margin-top:4px}
+
+/* CHART */
+.chart-bars{display:flex;align-items:flex-end;gap:5px;height:110px;padding-top:10px}
+.bar-group{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px}
+.bar{width:100%;border-radius:3px 3px 0 0;transition:background .2s;cursor:pointer;min-height:3px}
+.bar:hover{filter:brightness(1.2)}
+.bar-label{font-size:10px;color:var(--text3);text-align:center}
+
+/* TIMELINE */
+.timeline-item{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)}
+.timeline-item:last-child{border-bottom:none}
+.timeline-icon{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0;margin-top:2px}
+.timeline-body{flex:1}
+.timeline-title{font-size:13px;font-weight:500;margin-bottom:2px}
+.timeline-sub{font-size:11px;color:var(--text2)}
+.timeline-time{font-size:10px;color:var(--text3);margin-top:2px}
+
+/* MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:200;align-items:center;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:24px;width:460px;max-width:95vw;max-height:90vh;overflow-y:auto}
+.modal-title{font-family:'Playfair Display',serif;font-size:18px;font-weight:600;margin-bottom:18px;display:flex;justify-content:space-between;align-items:center}
+.modal-close{background:none;border:none;color:var(--text2);cursor:pointer;font-size:20px;line-height:1}
+.modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:18px}
+
+/* PROGRESS */
+.progress-bar{height:5px;background:var(--border);border-radius:3px;overflow:hidden;margin-top:6px}
+.progress-fill{height:100%;border-radius:3px;background:var(--green);transition:width 1s ease}
+
+/* TABS */
+.tabs{display:flex;gap:2px;background:var(--surface2);border-radius:var(--r-sm);padding:3px;margin-bottom:16px;width:fit-content}
+.tab{padding:5px 14px;border-radius:6px;font-size:12px;cursor:pointer;color:var(--text2);transition:all .15s;border:none;background:none;font-family:'Inter',sans-serif}
+.tab.active{background:var(--surface);color:var(--text);font-weight:500}
+
+/* EMPTY */
+.empty{text-align:center;padding:36px 20px;color:var(--text3)}
+.empty-icon{font-size:28px;margin-bottom:8px}
+.empty-text{font-size:13px;color:var(--text2);margin-bottom:3px}
+.empty-sub{font-size:11px}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
+
+/* DETALHES PACIENTE */
+.detail-panel{position:fixed;right:0;top:0;width:420px;height:100vh;background:var(--surface);border-left:1px solid var(--border);z-index:150;display:flex;flex-direction:column;transform:translateX(100%);transition:transform .25s ease}
+.detail-panel.open{transform:translateX(0)}
+.detail-panel-header{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;border-bottom:1px solid var(--border);flex-shrink:0}
+.detail-panel-body{flex:1;overflow-y:auto;padding:18px}
+
+/* AI BADGE */
+.ai-badge{display:inline-flex;align-items:center;gap:5px;background:var(--purple-dim);color:var(--purple);padding:3px 9px;border-radius:20px;font-size:11px;font-weight:500}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div class="logo">
+    <div class="logo-wrap">
+      <div class="logo-icon">🦷</div>
+      <div>
+        <div class="logo-name">SorrisoLab</div>
+        <div class="logo-sub">CRM Odontológico</div>
+      </div>
+    </div>
+  </div>
+  <div class="nav">
+    <div class="nav-section-label">Operação</div>
+    <button class="nav-item active" onclick="showPage('dashboard',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+      Dashboard
+    </button>
+    <button class="nav-item" onclick="showPage('crm',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      CRM
+      <span class="nav-badge">3</span>
+    </button>
+    <button class="nav-item" onclick="showPage('contatos',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      Pacientes
+    </button>
+    <button class="nav-item" onclick="showPage('whatsapp',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      WhatsApp
+      <span class="nav-badge" style="background:var(--green)">ao vivo</span>
+    </button>
+    <button class="nav-item" onclick="showPage('followup',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      Follow Up
+      <span class="nav-badge amber">2</span>
+    </button>
+    <div class="nav-section-label">Gestão</div>
+    <button class="nav-item" onclick="showPage('agenda',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      Agenda
+    </button>
+    <button class="nav-item" onclick="showPage('relatorios',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      Relatórios
+    </button>
+    <button class="nav-item" onclick="showPage('config',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+      Configurações
+    </button>
+  </div>
+  <div class="sidebar-footer">
+    <div class="status-row"><div class="status-dot"></div><span class="status-label">Bot ativo</span></div>
+    <div class="status-sub">WhatsApp respondendo em tempo real</div>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<div class="main">
+  <header class="topbar">
+    <div class="search-wrap">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input class="search" type="text" placeholder="Buscar paciente, consulta, telefone...">
+    </div>
+    <div class="topbar-right">
+      <div class="icon-btn" onclick="showPage('followup',document.querySelectorAll('.nav-item')[4])">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <div class="notif-dot"></div>
+      </div>
+      <div class="avatar-sm">GV</div>
+      <span class="user-label">Gilvan</span>
+    </div>
+  </header>
+
+  <div class="content">
+
+    <!-- ===== DASHBOARD ===== -->
+    <div class="page active" id="page-dashboard">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Dashboard</div>
+          <div class="page-sub">Terça-feira, 16 de junho de 2026</div>
+        </div>
+        <button class="btn btn-primary" onclick="document.getElementById('modal-consulta').classList.add('open')">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Nova consulta
+        </button>
+      </div>
+
+      <div class="cards-4">
+        <div class="card">
+          <div class="card-label"><div class="card-dot" style="background:var(--green)"></div>Consultas hoje</div>
+          <div class="card-value">6</div>
+          <div class="card-delta delta-up">↑ 2 vs ontem</div>
+        </div>
+        <div class="card">
+          <div class="card-label"><div class="card-dot" style="background:var(--amber)"></div>Bot respondeu</div>
+          <div class="card-value">23</div>
+          <div class="card-delta">mensagens hoje</div>
+        </div>
+        <div class="card">
+          <div class="card-label"><div class="card-dot" style="background:var(--blue)"></div>Faturamento mês</div>
+          <div class="card-value" style="font-size:20px">R$7.740</div>
+          <div class="card-delta delta-up">↑ 12% vs mai</div>
+        </div>
+        <div class="card">
+          <div class="card-label"><div class="card-dot" style="background:var(--red)"></div>Follow Up</div>
+          <div class="card-value">2</div>
+          <div class="card-delta delta-down">aguardando resposta</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <!-- Agenda hoje -->
+        <div class="card">
+          <div class="section-title">
+            Agenda de hoje
+            <button class="btn btn-ghost btn-sm" onclick="showPage('agenda',document.querySelectorAll('.nav-item')[5])">Ver tudo</button>
+          </div>
+          <div id="agenda-hoje"></div>
+        </div>
+
+        <!-- WhatsApp ao vivo -->
+        <div class="card" style="padding:0;overflow:hidden">
+          <div style="padding:14px 16px 12px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between">
+            <span style="font-size:13px;font-weight:600">WhatsApp</span>
+            <div class="wa-live"><div class="wa-live-dot"></div>ao vivo</div>
+          </div>
+          <div id="wa-feed-mini"></div>
+          <div style="padding:10px 14px;border-top:1px solid var(--border)">
+            <button class="btn btn-ghost btn-sm" style="width:100%" onclick="showPage('whatsapp',document.querySelectorAll('.nav-item')[3])">Ver todas as mensagens</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Gráfico -->
+      <div class="card">
+        <div class="section-title">Atendimentos — últimos 7 dias</div>
+        <div class="chart-bars" id="chart-dash"></div>
+        <div style="display:flex;gap:14px;margin-top:10px;justify-content:center">
+          <div style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text2)"><div style="width:8px;height:8px;border-radius:2px;background:var(--green)"></div>Consultas</div>
+          <div style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text2)"><div style="width:8px;height:8px;border-radius:2px;background:var(--red);opacity:.5"></div>Faltas</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== CRM ===== -->
+    <div class="page" id="page-crm">
+      <div class="page-header">
+        <div>
+          <div class="page-title">CRM</div>
+          <div class="page-sub">Pipeline de pacientes por status</div>
+        </div>
+        <button class="btn btn-primary" onclick="document.getElementById('modal-paciente').classList.add('open')">+ Novo paciente</button>
+      </div>
+
+      <div class="cards-4" style="margin-bottom:24px">
+        <div class="card" style="border-top:2px solid var(--blue)">
+          <div class="card-label">Novo contato</div>
+          <div class="card-value" style="font-size:22px">4</div>
+          <div class="card-delta">aguardando 1ª consulta</div>
+        </div>
+        <div class="card" style="border-top:2px solid var(--amber)">
+          <div class="card-label">Em tratamento</div>
+          <div class="card-value" style="font-size:22px">11</div>
+          <div class="card-delta">sessões em andamento</div>
+        </div>
+        <div class="card" style="border-top:2px solid var(--green)">
+          <div class="card-label">Alta / Concluído</div>
+          <div class="card-value" style="font-size:22px">28</div>
+          <div class="card-delta">mês atual</div>
+        </div>
+        <div class="card" style="border-top:2px solid var(--red)">
+          <div class="card-label">Sem retorno</div>
+          <div class="card-value" style="font-size:22px">3</div>
+          <div class="card-delta delta-down">follow up pendente</div>
+        </div>
+      </div>
+
+      <div class="card" style="padding:0;overflow:hidden">
+        <div style="padding:14px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between">
+          <span style="font-size:13px;font-weight:600">Todos os pacientes</span>
+          <div style="display:flex;gap:8px">
+            <select class="form-select" style="width:auto;padding:5px 10px;font-size:12px">
+              <option>Todos os status</option>
+              <option>Novo contato</option>
+              <option>Em tratamento</option>
+              <option>Concluído</option>
+              <option>Sem retorno</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr>
+              <th>Paciente</th><th>WhatsApp</th><th>Serviço</th><th>Status</th><th>Última msg</th><th>Sem resposta</th><th>Ações</th>
+            </tr></thead>
+            <tbody id="crm-table"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== CONTATOS (Pacientes) ===== -->
+    <div class="page" id="page-contatos">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Pacientes</div>
+          <div class="page-sub">46 pacientes cadastrados</div>
+        </div>
+        <button class="btn btn-primary" onclick="document.getElementById('modal-paciente').classList.add('open')">+ Novo paciente</button>
+      </div>
+      <div class="card" style="padding:0;overflow:hidden">
+        <div style="padding:14px 16px;border-bottom:1px solid var(--border)">
+          <div style="position:relative;max-width:280px">
+            <svg style="position:absolute;left:9px;top:50%;transform:translateY(-50%);width:13px;height:13px;color:var(--text3)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input class="search" style="padding-left:30px;width:100%" placeholder="Buscar paciente...">
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Nome</th><th>Telefone</th><th>Último serviço</th><th>Dentista</th><th>Status</th><th>Ações</th></tr></thead>
+            <tbody id="pacientes-table"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== WHATSAPP ===== -->
+    <div class="page" id="page-whatsapp">
+      <div class="page-header">
+        <div>
+          <div class="page-title">WhatsApp</div>
+          <div class="page-sub">Conversas em tempo real via Evolution API</div>
+        </div>
+        <div class="wa-live"><div class="wa-live-dot"></div>n8n conectado</div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card" style="padding:0;overflow:hidden">
+          <div style="padding:12px 14px;border-bottom:1px solid var(--border)">
+            <input class="search" style="width:100%" placeholder="Buscar conversa...">
+          </div>
+          <div id="wa-feed-full"></div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:16px">
+          <div class="card">
+            <div class="section-title">Estatísticas do bot <div class="ai-badge">✦ IA</div></div>
+            <div style="display:flex;flex-direction:column;gap:12px">
+              <div>
+                <div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-size:12px;color:var(--text2)">Resolvidas pela IA</span><span style="font-size:12px;font-weight:600">87%</span></div>
+                <div class="progress-bar"><div class="progress-fill" style="width:87%"></div></div>
+              </div>
+              <div>
+                <div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-size:12px;color:var(--text2)">Agendamentos via bot</span><span style="font-size:12px;font-weight:600">38</span></div>
+                <div class="progress-bar"><div class="progress-fill" style="width:70%;background:var(--blue)"></div></div>
+              </div>
+              <div>
+                <div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-size:12px;color:var(--text2)">Transferências humano</span><span style="font-size:12px;font-weight:600">13%</span></div>
+                <div class="progress-bar"><div class="progress-fill" style="width:13%;background:var(--amber)"></div></div>
+              </div>
+              <div>
+                <div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-size:12px;color:var(--text2)">Lembretes enviados</span><span style="font-size:12px;font-weight:600">43</span></div>
+                <div class="progress-bar"><div class="progress-fill" style="width:90%;background:var(--purple)"></div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="section-title">Atividade recente</div>
+            <div id="wa-timeline"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== FOLLOW UP ===== -->
+    <div class="page" id="page-followup">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Follow Up</div>
+          <div class="page-sub">Pacientes monitorados pela IA</div>
+        </div>
+        <div class="ai-badge">✦ IA monitorando em tempo real</div>
+      </div>
+
+      <div class="card" style="padding:12px 16px;margin-bottom:16px;border-color:var(--purple);background:var(--purple-dim)">
+        <div style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text2)">
+          <span style="font-size:16px">✦</span>
+          O agente de IA monitora automaticamente todos os contatos. Os minutos sem resposta são atualizados em tempo real e alertas são enviados quando um paciente fica mais de 60 min sem retorno.
+        </div>
+      </div>
+
+      <!-- Filtros período -->
+      <div style="display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap">
+        <button class="tab active" onclick="setTabActive(this)">Hoje</button>
+        <button class="tab" onclick="setTabActive(this)">Ontem</button>
+        <button class="tab" onclick="setTabActive(this)">Últimos 7 dias</button>
+        <button class="tab active" onclick="setTabActive(this)" style="background:var(--surface);color:var(--text)">Últimos 14 dias</button>
+        <button class="tab" onclick="setTabActive(this)">Este mês</button>
+        <button class="tab" onclick="setTabActive(this)">Mês passado</button>
+      </div>
+
+      <div class="card" style="padding:0;overflow:hidden">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Nome</th><th>WhatsApp</th><th>Motivo do contato</th><th>Status</th><th>Última mensagem</th><th>Sem resposta</th><th>Ação</th></tr></thead>
+            <tbody id="followup-table"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== AGENDA ===== -->
+    <div class="page" id="page-agenda">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Agenda</div>
+          <div class="page-sub">Terça-feira, 16 de junho de 2026</div>
+        </div>
+        <button class="btn btn-primary" onclick="document.getElementById('modal-consulta').classList.add('open')">+ Agendar consulta</button>
+      </div>
+      <div class="grid-2-eq">
+        <div class="card">
+          <div class="section-title">Consultas de hoje</div>
+          <div id="agenda-full"></div>
+        </div>
+        <div class="card">
+          <div class="section-title">Dentistas em atividade</div>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <div style="display:flex;align-items:center;gap:12px;padding:10px;background:var(--surface2);border-radius:var(--r-sm)">
+              <div style="width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#3b82f6,#1d4ed8);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;color:#fff">LC</div>
+              <div style="flex:1"><div style="font-size:13px;font-weight:500">Dra. Lia Cavalcante</div><div style="font-size:11px;color:var(--text2)">Clínico Geral · Estética</div></div>
+              <span class="tag tag-green">Presente</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:12px;padding:10px;background:var(--surface2);border-radius:var(--r-sm)">
+              <div style="width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#a855f7,#7c3aed);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;color:#fff">CM</div>
+              <div style="flex:1"><div style="font-size:13px;font-weight:500">Dr. Carlos Melo</div><div style="font-size:11px;color:var(--text2)">Ortodontia</div></div>
+              <span class="tag tag-amber">Folga</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:12px;padding:10px;background:var(--surface2);border-radius:var(--r-sm)">
+              <div style="width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#ef4444,#b91c1c);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;color:#fff">PR</div>
+              <div style="flex:1"><div style="font-size:13px;font-weight:500">Dra. Paula Rios</div><div style="font-size:11px;color:var(--text2)">Endodontia · Cirurgia</div></div>
+              <span class="tag tag-green">Presente</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== RELATÓRIOS ===== -->
+    <div class="page" id="page-relatorios">
+      <div class="page-header">
+        <div><div class="page-title">Relatórios</div><div class="page-sub">Últimos 30 dias</div></div>
+      </div>
+      <div class="cards-4">
+        <div class="card"><div class="card-label"><div class="card-dot" style="background:var(--green)"></div>Total consultas</div><div class="card-value">43</div><div class="card-delta delta-up">↑ 12% vs mês anterior</div></div>
+        <div class="card"><div class="card-label"><div class="card-dot" style="background:var(--blue)"></div>Faturamento</div><div class="card-value" style="font-size:18px">R$7.740</div><div class="card-delta delta-up">↑ 8% vs mês anterior</div></div>
+        <div class="card"><div class="card-label"><div class="card-dot" style="background:var(--red)"></div>Taxa de faltas</div><div class="card-value">9%</div><div class="card-delta delta-down">melhorou com lembretes</div></div>
+        <div class="card"><div class="card-label"><div class="card-dot" style="background:var(--amber)"></div>NPS pacientes</div><div class="card-value">94</div><div class="card-delta delta-up">excelente</div></div>
+      </div>
+      <div class="grid-2-eq">
+        <div class="card">
+          <div class="section-title">Serviços mais realizados</div>
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <div><div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-size:12px;color:var(--text2)">Limpeza (Profilaxia)</span><span style="font-size:12px;font-weight:600">18</span></div><div class="progress-bar"><div class="progress-fill" style="width:100%"></div></div></div>
+            <div><div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-size:12px;color:var(--text2)">Consulta / Avaliação</span><span style="font-size:12px;font-weight:600">12</span></div><div class="progress-bar"><div class="progress-fill" style="width:67%;background:var(--blue)"></div></div></div>
+            <div><div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-size:12px;color:var(--text2)">Clareamento</span><span style="font-size:12px;font-weight:600">7</span></div><div class="progress-bar"><div class="progress-fill" style="width:39%;background:var(--amber)"></div></div></div>
+            <div><div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-size:12px;color:var(--text2)">Restauração</span><span style="font-size:12px;font-weight:600">6</span></div><div class="progress-bar"><div class="progress-fill" style="width:33%;background:var(--purple)"></div></div></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="section-title">Bot WhatsApp</div>
+          <div style="display:flex;flex-direction:column;gap:14px">
+            <div style="display:flex;justify-content:space-between;padding-bottom:10px;border-bottom:1px solid var(--border)"><span style="font-size:12px;color:var(--text2)">Mensagens recebidas</span><span style="font-family:'Playfair Display',serif;font-size:20px;color:var(--green)">214</span></div>
+            <div style="display:flex;justify-content:space-between;padding-bottom:10px;border-bottom:1px solid var(--border)"><span style="font-size:12px;color:var(--text2)">Resolvidas pelo bot</span><span style="font-size:13px;font-weight:600">87%</span></div>
+            <div style="display:flex;justify-content:space-between;padding-bottom:10px;border-bottom:1px solid var(--border)"><span style="font-size:12px;color:var(--text2)">Agendamentos via WhatsApp</span><span style="font-size:13px;font-weight:600">38</span></div>
+            <div style="display:flex;justify-content:space-between"><span style="font-size:12px;color:var(--text2)">Lembretes automáticos</span><span style="font-size:13px;font-weight:600">43</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== CONFIG ===== -->
+    <div class="page" id="page-config">
+      <div class="page-header"><div><div class="page-title">Configurações</div><div class="page-sub">Dados da clínica e integrações</div></div></div>
+      <div class="grid-2-eq">
+        <div class="card">
+          <div class="section-title">Dados da clínica</div>
+          <div class="form-group"><label class="form-label">Nome</label><input class="form-input" value="SorrisoLab Clínica Odontológica"></div>
+          <div class="form-group"><label class="form-label">Endereço</label><input class="form-input" placeholder="Rua das Flores, 123 - Centro"></div>
+          <div class="form-row">
+            <div class="form-group"><label class="form-label">Telefone</label><input class="form-input" placeholder="(81) 99999-9999"></div>
+            <div class="form-group"><label class="form-label">WhatsApp bot</label><input class="form-input" value="(81) 92911207"></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label class="form-label">Abertura</label><input class="form-input" type="time" value="08:00"></div>
+            <div class="form-group"><label class="form-label">Fechamento</label><input class="form-input" type="time" value="18:00"></div>
+          </div>
+          <button class="btn btn-primary">Salvar alterações</button>
+        </div>
+        <div class="card">
+          <div class="section-title">Integrações</div>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:12px;background:var(--surface2);border-radius:var(--r-sm);border:1px solid var(--border)">
+              <div style="display:flex;align-items:center;gap:10px"><span style="font-size:18px">⚡</span><div><div style="font-size:13px;font-weight:500">N8N</div><div style="font-size:11px;color:var(--text2)">Automação</div></div></div>
+              <span class="tag tag-green">Conectado</span>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:12px;background:var(--surface2);border-radius:var(--r-sm);border:1px solid var(--border)">
+              <div style="display:flex;align-items:center;gap:10px"><span style="font-size:18px">💬</span><div><div style="font-size:13px;font-weight:500">Evolution API</div><div style="font-size:11px;color:var(--text2)">WhatsApp</div></div></div>
+              <span class="tag tag-green">Conectado</span>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:12px;background:var(--surface2);border-radius:var(--r-sm);border:1px solid var(--border)">
+              <div style="display:flex;align-items:center;gap:10px"><span style="font-size:18px">📅</span><div><div style="font-size:13px;font-weight:500">Google Agenda</div><div style="font-size:11px;color:var(--text2)">Horários</div></div></div>
+              <span class="tag tag-amber">Configurar</span>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:12px;background:var(--surface2);border-radius:var(--r-sm);border:1px solid var(--border)">
+              <div style="display:flex;align-items:center;gap:10px"><span style="font-size:18px">🤖</span><div><div style="font-size:13px;font-weight:500">OpenAI</div><div style="font-size:11px;color:var(--text2)">Respostas IA</div></div></div>
+              <span class="tag tag-amber">Configurar</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- PANEL DETALHE PACIENTE -->
+<div class="detail-panel" id="detail-panel">
+  <div class="detail-panel-header">
+    <span style="font-size:14px;font-weight:600">Ficha do Paciente</span>
+    <button class="modal-close" onclick="document.getElementById('detail-panel').classList.remove('open')">×</button>
+  </div>
+  <div class="detail-panel-body" id="detail-panel-body"></div>
+</div>
+
+<!-- MODAL NOVA CONSULTA -->
+<div class="modal-overlay" id="modal-consulta" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="modal">
+    <div class="modal-title">Nova Consulta <button class="modal-close" onclick="document.getElementById('modal-consulta').classList.remove('open')">×</button></div>
+    <div class="form-group"><label class="form-label">Paciente</label><input class="form-input" placeholder="Nome do paciente"></div>
+    <div class="form-group"><label class="form-label">WhatsApp</label><input class="form-input" placeholder="(81) 99999-9999"></div>
+    <div class="form-group"><label class="form-label">Serviço</label>
+      <select class="form-select"><option>Consulta / Avaliação</option><option>Limpeza</option><option>Clareamento</option><option>Restauração</option><option>Extração</option><option>Ortodontia</option></select>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Data</label><input class="form-input" type="date"></div>
+      <div class="form-group"><label class="form-label">Horário</label><input class="form-input" type="time" value="09:00"></div>
+    </div>
+    <div class="form-group"><label class="form-label">Dentista</label>
+      <select class="form-select"><option>Dra. Lia Cavalcante</option><option>Dr. Carlos Melo</option><option>Dra. Paula Rios</option></select>
+    </div>
+    <div class="form-group"><label class="form-label">Observações</label><textarea class="form-textarea" placeholder="Informações adicionais..."></textarea></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="document.getElementById('modal-consulta').classList.remove('open')">Cancelar</button>
+      <button class="btn btn-primary" onclick="document.getElementById('modal-consulta').classList.remove('open');alert('✅ Consulta agendada! O paciente receberá confirmação pelo WhatsApp.')">Agendar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL NOVO PACIENTE -->
+<div class="modal-overlay" id="modal-paciente" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="modal">
+    <div class="modal-title">Novo Paciente <button class="modal-close" onclick="document.getElementById('modal-paciente').classList.remove('open')">×</button></div>
+    <div class="form-group"><label class="form-label">Nome completo</label><input class="form-input" placeholder="Nome do paciente"></div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">WhatsApp</label><input class="form-input" placeholder="(81) 99999-9999"></div>
+      <div class="form-group"><label class="form-label">Data de nascimento</label><input class="form-input" type="date"></div>
+    </div>
+    <div class="form-group"><label class="form-label">Motivo do contato</label><input class="form-input" placeholder="Ex: dor de dente, limpeza, clareamento..."></div>
+    <div class="form-group"><label class="form-label">Status</label>
+      <select class="form-select"><option>Novo contato</option><option>Em tratamento</option><option>Concluído</option><option>Sem retorno</option></select>
+    </div>
+    <div class="form-group"><label class="form-label">Anotações</label><textarea class="form-textarea" placeholder="Observações sobre o paciente..."></textarea></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="document.getElementById('modal-paciente').classList.remove('open')">Cancelar</button>
+      <button class="btn btn-primary" onclick="document.getElementById('modal-paciente').classList.remove('open')">Cadastrar paciente</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== DADOS =====
+const pacientes = [
+  {id:1,nome:'Marina Costa',tel:'(81) 99812-3456',servico:'Limpeza',dentista:'Dra. Lia',status:'Concluído',statusKey:'green',ultimaMsg:'14/06 18:30',semResp:0,motivo:'Limpeza semestral',cor:'#3b82f6'},
+  {id:2,nome:'Ricardo Tavares',tel:'(81) 99734-8821',servico:'Clareamento',dentista:'Dra. Lia',status:'Em tratamento',statusKey:'amber',ultimaMsg:'15/06 09:12',semResp:1430,motivo:'Clareamento dental',cor:'#ef4444'},
+  {id:3,nome:'Beatriz Lima',tel:'(81) 98891-2234',servico:'Extração',dentista:'Dra. Paula',status:'Concluído',statusKey:'green',ultimaMsg:'16/06 08:00',semResp:0,motivo:'Extração dente siso',cor:'#00c896'},
+  {id:4,nome:'Carlos Eduardo',tel:'(81) 99456-7788',servico:'Consulta',dentista:'Dra. Lia',status:'Novo contato',statusKey:'blue',ultimaMsg:'16/06 10:45',semResp:45,motivo:'Avaliação geral',cor:'#a855f7'},
+  {id:5,nome:'Fernanda Souza',tel:'(81) 99321-0045',servico:'Ortodontia',dentista:'Dr. Carlos',status:'Em tratamento',statusKey:'amber',ultimaMsg:'14/06 14:20',semResp:2880,motivo:'Manutenção aparelho',cor:'#f59e0b'},
+  {id:6,nome:'João Henrique',tel:'(81) 98765-4321',servico:'Restauração',dentista:'Dra. Paula',status:'Sem retorno',statusKey:'red',ultimaMsg:'10/06 11:00',semResp:8640,motivo:'Restauração molar',cor:'#3b82f6'},
+  {id:7,nome:'Luciana Barros',tel:'(81) 99112-9988',servico:'Consulta',dentista:'Dra. Lia',status:'Novo contato',statusKey:'blue',ultimaMsg:'16/06 09:30',semResp:90,motivo:'Primeira consulta',cor:'#ef4444'},
+];
+
+const consultas = [
+  {hora:'08:30',nome:'Beatriz Lima',servico:'Limpeza',dentista:'Dra. Lia',status:'Confirmado',statusKey:'green'},
+  {hora:'09:30',nome:'Carlos Eduardo',servico:'Consulta',dentista:'Dra. Lia',status:'Confirmado',statusKey:'green'},
+  {hora:'10:00',nome:'Ana Paula',servico:'Restauração',dentista:'Dra. Paula',status:'Aguardando',statusKey:'amber'},
+  {hora:'11:00',nome:'Marcos Vinícius',servico:'Extração',dentista:'Dra. Paula',status:'Confirmado',statusKey:'green'},
+  {hora:'14:00',nome:'Fernanda Souza',servico:'Ortodontia',dentista:'Dr. Carlos',status:'Cancelado',statusKey:'red'},
+  {hora:'15:30',nome:'Rodrigo Lima',servico:'Clareamento',dentista:'Dra. Lia',status:'Confirmado',statusKey:'green'},
+];
+
+const msgs = [
+  {nome:'Ricardo Tavares',texto:'Bom dia, gostaria de remarcar o clareamento',hora:'09:12',dir:'in',cor:'#ef4444'},
+  {nome:'Beatriz Lima',texto:'Olá Beatriz! Sua extração às 16:30 com Dra. Lia',hora:'08:00',dir:'out',cor:'#00c896'},
+  {nome:'Carlos Eduardo',texto:'Quero agendar uma consulta, como funciona?',hora:'10:45',dir:'in',cor:'#a855f7'},
+  {nome:'Luciana Barros',texto:'Olá! Bem-vinda à SorrisoLab! Como posso ajudar?',hora:'09:30',dir:'out',cor:'#ef4444'},
+  {nome:'Marina Costa',texto:'Marina, obrigado por vir hoje. Volte sempre!',hora:'ontem',dir:'out',cor:'#3b82f6'},
+];
+
+// ===== HELPERS =====
+function initials(nome){return nome.split(' ').slice(0,2).map(n=>n[0]).join('').toUpperCase()}
+function formatMin(min){if(min===0)return'<span style="color:var(--green)">Agora</span>';if(min<60)return`<span style="color:var(--amber)">${min} min</span>`;if(min<1440)return`<span style="color:var(--red)">${Math.floor(min/60)}h ${min%60}min</span>`;return`<span style="color:var(--red)">${Math.floor(min/1440)}d</span>`}
+function statusTag(k,txt){const m={green:'tag-green',amber:'tag-amber',red:'tag-red',blue:'tag-blue',purple:'tag-purple'};return`<span class="tag ${m[k]||'tag-blue'}"><span class="tag-dot"></span>${txt}</span>`}
+
+// ===== RENDER =====
+function renderAgendaHoje(id){
+  const el=document.getElementById(id);
+  if(!el)return;
+  el.innerHTML=consultas.map(c=>`
+    <div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);cursor:pointer" onclick="openDetalheConsulta('${c.nome}')">
+      <div style="min-width:44px;text-align:center">
+        <div style="font-family:'Playfair Display',serif;font-size:15px;color:var(--green)">${c.hora}</div>
+      </div>
+      <div style="width:2px;height:34px;background:var(--border);border-radius:2px;flex-shrink:0"></div>
+      <div style="flex:1">
+        <div style="font-size:13px;font-weight:500;margin-bottom:2px">${c.nome}</div>
+        <div style="font-size:11px;color:var(--text2)">${c.servico} · ${c.dentista}</div>
+      </div>
+      ${statusTag(c.statusKey,c.status)}
+    </div>`).join('')
+}
+
+function renderCRMTable(){
+  const el=document.getElementById('crm-table');
+  if(!el)return;
+  el.innerHTML=pacientes.map(p=>`
+    <tr>
+      <td><div style="display:flex;align-items:center;gap:9px"><div style="width:28px;height:28px;border-radius:50%;background:${p.cor};display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:#fff;flex-shrink:0">${initials(p.nome)}</div>${p.nome}</div></td>
+      <td style="color:var(--text2)">${p.tel}</td>
+      <td>${p.servico}</td>
+      <td>${statusTag(p.statusKey,p.status)}</td>
+      <td style="color:var(--text2)">${p.ultimaMsg}</td>
+      <td>${formatMin(p.semResp)}</td>
+      <td><button class="btn btn-ghost btn-sm" onclick="openDetalhe(${p.id})">Ver ficha</button></td>
+    </tr>`).join('')
+}
+
+function renderPacientesTable(){
+  const el=document.getElementById('pacientes-table');
+  if(!el)return;
+  el.innerHTML=pacientes.map(p=>`
+    <tr>
+      <td><div style="display:flex;align-items:center;gap:9px"><div style="width:28px;height:28px;border-radius:50%;background:${p.cor};display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:#fff">${initials(p.nome)}</div>${p.nome}</div></td>
+      <td style="color:var(--text2)">${p.tel}</td>
+      <td>${p.servico}</td>
+      <td style="color:var(--text2)">${p.dentista}</td>
+      <td>${statusTag(p.statusKey,p.status)}</td>
+      <td><button class="btn btn-ghost btn-sm" onclick="openDetalhe(${p.id})">Ver ficha</button></td>
+    </tr>`).join('')
+}
+
+function renderWAFeed(id){
+  const el=document.getElementById(id);
+  if(!el)return;
+  el.innerHTML=msgs.map(m=>`
+    <div class="wa-msg" onclick="openDetalheWA('${m.nome}')">
+      <div class="fu-avatar" style="background:${m.cor};width:34px;height:34px;font-size:12px">${initials(m.nome)}</div>
+      <div class="wa-msg-body">
+        <div class="wa-msg-header"><span class="wa-msg-nome">${m.nome}</span><span class="wa-msg-hora">${m.hora}</span></div>
+        <div class="wa-msg-texto">${m.texto}</div>
+        <div class="wa-msg-status" style="color:${m.dir==='in'?'var(--amber)':'var(--text3)'}">${m.dir==='in'?'↙ RECEBIDA':'✓ ENVIADA'}</div>
+      </div>
+    </div>`).join('')
+}
+
+function renderFollowUp(){
+  const fu=pacientes.filter(p=>p.semResp>0);
+  const el=document.getElementById('followup-table');
+  if(!el)return;
+  el.innerHTML=fu.map((p,i)=>`
+    <tr>
+      <td><div style="display:flex;align-items:center;gap:9px"><div style="width:28px;height:28px;border-radius:50%;background:${p.cor};display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:#fff">${initials(p.nome)}</div>${p.nome}</div></td>
+      <td style="color:var(--text2)">${p.tel}</td>
+      <td style="color:var(--text2)">${p.motivo}</td>
+      <td>${statusTag(p.statusKey,`Follow Up ${i+1}`)}</td>
+      <td style="color:var(--text2)">${p.ultimaMsg}</td>
+      <td>${formatMin(p.semResp)}</td>
+      <td><button class="btn btn-primary btn-sm" onclick="alert('Mensagem de follow up enviada para ${p.nome}! ✅')">Enviar msg</button></td>
+    </tr>`).join('')
+}
+
+function renderTimeline(){
+  const el=document.getElementById('wa-timeline');
+  if(!el)return;
+  const items=[
+    {icon:'🤖',titulo:'Bot agendou consulta',sub:'Carlos Eduardo · Avaliação 17/06',time:'10:45',bg:'var(--green-dim)'},
+    {icon:'💬',titulo:'Dúvida respondida pela IA',sub:'Luciana Barros · preços',time:'09:30',bg:'var(--purple-dim)'},
+    {icon:'🔔',titulo:'Lembrete enviado',sub:'Beatriz Lima · consulta amanhã',time:'08:00',bg:'var(--amber-dim)'},
+    {icon:'👤',titulo:'Transferido para humano',sub:'Ricardo Tavares · remarcação',time:'ontem',bg:'var(--blue-dim)'},
+  ];
+  el.innerHTML=items.map(i=>`
+    <div class="timeline-item">
+      <div class="timeline-icon" style="background:${i.bg}">${i.icon}</div>
+      <div class="timeline-body">
+        <div class="timeline-title">${i.titulo}</div>
+        <div class="timeline-sub">${i.sub}</div>
+        <div class="timeline-time">${i.time}</div>
+      </div>
+    </div>`).join('')
+}
+
+function renderChart(){
+  const el=document.getElementById('chart-dash');
+  if(!el)return;
+  const dados=[
+    {dia:'Seg',c:3,f:0},{dia:'Ter',c:5,f:1},{dia:'Qua',c:4,f:0},
+    {dia:'Qui',c:6,f:2},{dia:'Sex',c:7,f:1},{dia:'Sáb',c:3,f:0},{dia:'Hoje',c:6,f:0}
+  ];
+  const max=Math.max(...dados.map(d=>d.c+d.f),1);
+  const H=100;
+  el.innerHTML=dados.map((d,i)=>`
+    <div class="bar-group">
+      <div style="display:flex;gap:2px;align-items:flex-end;height:${H}px;width:100%">
+        <div class="bar" style="height:${Math.max(3,d.c/max*H)}px;background:${i===6?'var(--green)':'rgba(0,200,150,0.3)'};flex:1" title="${d.c} consultas"></div>
+        <div class="bar" style="height:${Math.max(d.f>0?3:0,d.f/max*H)}px;background:rgba(239,68,68,0.4);flex:1" title="${d.f} faltas"></div>
+      </div>
+      <div class="bar-label">${d.dia}</div>
+    </div>`).join('')
+}
+
+function renderAgendaFull(){
+  const el=document.getElementById('agenda-full');
+  if(!el)return;
+  el.innerHTML=consultas.map(c=>`
+    <div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)">
+      <div style="min-width:44px;text-align:center"><div style="font-family:'Playfair Display',serif;font-size:15px;color:var(--green)">${c.hora}</div></div>
+      <div style="width:2px;height:34px;background:var(--border);border-radius:2px;flex-shrink:0"></div>
+      <div style="flex:1"><div style="font-size:13px;font-weight:500;margin-bottom:2px">${c.nome}</div><div style="font-size:11px;color:var(--text2)">${c.servico} · ${c.dentista}</div></div>
+      ${statusTag(c.statusKey,c.status)}
+    </div>`).join('')
+}
+
+// ===== DETALHE PACIENTE =====
+function openDetalhe(id){
+  const p=pacientes.find(x=>x.id===id);
+  if(!p)return;
+  document.getElementById('detail-panel-body').innerHTML=`
+    <div class="contato-header" style="padding:0 0 16px 0;margin-bottom:16px;border-bottom:1px solid var(--border)">
+      <div class="contato-avatar-lg" style="background:${p.cor}">${initials(p.nome)}</div>
+      <div class="contato-info">
+        <div class="contato-nome">${p.nome}</div>
+        <div class="contato-tel">${p.tel}</div>
+        <div style="margin-top:6px">${statusTag(p.statusKey,p.status)}</div>
+      </div>
+    </div>
+
+    <div style="margin-bottom:16px">
+      <div class="form-label" style="margin-bottom:8px">Resumo da conversa <span class="ai-badge" style="font-size:10px">✦ IA</span></div>
+      <div class="resumo-box">Paciente entrou em contato solicitando informações sobre ${p.servico.toLowerCase()}. Demonstrou interesse no serviço e questionou valores e disponibilidade. Bot respondeu com informações e encaminhou para agendamento. ${p.status==='Em tratamento'?'Atualmente em tratamento ativo.':p.status==='Concluído'?'Tratamento concluído com sucesso.':'Aguardando próximo contato.'}</div>
+    </div>
+
+    <div class="form-row" style="margin-bottom:12px">
+      <div class="form-group"><label class="form-label">Status</label>
+        <select class="form-select"><option ${p.statusKey==='blue'?'selected':''}>Novo contato</option><option ${p.statusKey==='amber'?'selected':''}>Em tratamento</option><option ${p.statusKey==='green'?'selected':''}>Concluído</option><option ${p.statusKey==='red'?'selected':''}>Sem retorno</option></select>
+      </div>
+      <div class="form-group"><label class="form-label">Data de nascimento</label><input class="form-input" type="date"></div>
+    </div>
+    <div class="form-group"><label class="form-label">Data de agendamento</label><input class="form-input" type="datetime-local"></div>
+    <div class="form-group"><label class="form-label">Motivo do contato</label><input class="form-input" value="${p.motivo}"></div>
+    <div class="form-group"><label class="form-label">Anotações</label><textarea class="form-textarea" placeholder="Observações sobre o atendimento..."></textarea></div>
+    <button class="btn btn-primary" style="width:100%;margin-bottom:16px" onclick="alert('Alterações salvas! ✅')">Salvar alterações</button>
+
+    <div style="border-top:1px solid var(--border);padding-top:14px">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+        <span style="font-size:13px;font-weight:600">Consultas</span>
+        <button class="btn btn-ghost btn-sm" onclick="document.getElementById('modal-consulta').classList.add('open')">+ Adicionar</button>
+      </div>
+      ${p.servico?`
+        <div style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--r-sm);padding:12px;margin-bottom:8px">
+          <div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-size:13px;font-weight:500">${p.servico}</span><span class="tag tag-green">Realizado</span></div>
+          <div style="font-size:11px;color:var(--text2)">${p.dentista} · ${p.ultimaMsg}</div>
+        </div>`:''}
+      <div style="text-align:center;padding:16px;color:var(--text3);font-size:12px">+ Adicionar nova consulta</div>
+    </div>
+
+    <div style="border-top:1px solid var(--border);padding-top:14px;margin-top:4px">
+      <div style="font-size:13px;font-weight:600;margin-bottom:12px">Últimas mensagens</div>
+      <div class="chat-bubbles">
+        <div class="bubble bubble-in">Olá! Quero saber mais sobre ${p.servico.toLowerCase()}.<div class="bubble-time">09:20</div></div>
+        <div class="bubble bubble-out">Olá, ${p.nome.split(' ')[0]}! 😊 Posso te ajudar com informações sobre ${p.servico.toLowerCase()}.<div class="bubble-time">09:20</div></div>
+        <div class="bubble bubble-in">Qual o valor?<div class="bubble-time">09:22</div></div>
+        <div class="bubble bubble-out">O valor do serviço é a partir de R$150. Quer agendar uma avaliação?<div class="bubble-time">09:22</div></div>
+      </div>
+    </div>`;
+  document.getElementById('detail-panel').classList.add('open');
+}
+
+function openDetalheWA(nome){
+  const p=pacientes.find(x=>x.nome===nome);
+  if(p)openDetalhe(p.id);
+}
+function openDetalheConsulta(nome){
+  const p=pacientes.find(x=>x.nome===nome);
+  if(p)openDetalhe(p.id);
+}
+
+// ===== NAV =====
+function showPage(id,btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  const pg=document.getElementById('page-'+id);
+  if(pg)pg.classList.add('active');
+  if(btn&&btn.classList)btn.classList.add('active');
+  document.getElementById('detail-panel').classList.remove('open');
+}
+
+function setTabActive(el){
+  el.closest('div').querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+}
+
+// ===== INIT =====
+renderAgendaHoje('agenda-hoje');
+renderAgendaFull('agenda-full');
+renderCRMTable();
+renderPacientesTable();
+renderWAFeed('wa-feed-mini');
+renderWAFeed('wa-feed-full');
+renderFollowUp();
+renderTimeline();
+renderChart();
+
+// Simula minutos sem resposta aumentando em tempo real
+setInterval(()=>{
+  pacientes.forEach(p=>{if(p.semResp>0)p.semResp++});
+  renderCRMTable();
+  renderFollowUp();
+},60000);
+</script>
+</body>
+</html>
